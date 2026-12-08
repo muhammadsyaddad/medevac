@@ -53,13 +53,15 @@ export default function Home() {
     <>
       <PageHero
         large
+        image="/images/ground-ambulance.jpg"
+        alt="Ambulans melaju dengan lampu darurat menyala"
         title="Lebih dari Sekadar Ambulans"
         subtitle="Ambulans darat, evakuasi udara, dan pendampingan medis 24 jam untuk pasien di Indonesia dan Asia, dari tempat tidur asal sampai rumah sakit tujuan."
       >
-        <ButtonLink href={chatHref} variant="light" size="sm">
+        <ButtonLink href={chatHref} variant="light" size="md">
           {site.ctaLabel}
         </ButtonLink>
-        <ButtonLink href="/contact" variant="dark" size="sm">
+        <ButtonLink href="/contact" variant="dark" size="md">
           Minta Perkiraan Biaya
         </ButtonLink>
       </PageHero>
@@ -105,7 +107,6 @@ export default function Home() {
       />
 
       <WhyUs
-        eyebrow="Mengapa Kami"
         title="Mitra Tepercaya untuk Evakuasi Medis"
         intro={
           <p>

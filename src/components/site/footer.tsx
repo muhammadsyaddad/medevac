@@ -1,14 +1,7 @@
-import { cacheLife } from "next/cache";
 import Link from "next/link";
 import { ArrowCircle } from "@/components/ui/arrow-circle";
 import { Logo } from "@/components/ui/logo";
 import { site } from "@/lib/site";
-
-async function getYear() {
-  "use cache";
-  cacheLife("days");
-  return new Date().getFullYear();
-}
 
 const columns = [
   {
@@ -50,8 +43,7 @@ const socials = [
 const linkClass =
   "inline-block rounded-sm py-1 text-xs text-white/60 transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime";
 
-export async function Footer() {
-  const year = await getYear();
+export function Footer() {
   return (
     <footer className="relative isolate overflow-hidden bg-charcoal text-white">
       <div className="mx-auto max-w-7xl px-5 pt-14 md:px-8 md:pt-20">
@@ -117,19 +109,8 @@ export async function Footer() {
           </div>
         </div>
 
-        <div className="flex justify-center py-12 md:py-16">
+        <div className="flex justify-center pt-12 pb-16 md:pt-16 md:pb-20">
           <Logo tone="onDark" className="h-auto w-[min(80vw,34rem)]" />
-        </div>
-
-        <div className="flex flex-col gap-3 border-t border-white/10 py-6 text-[11px] text-white/50 sm:flex-row sm:items-center sm:justify-between">
-          <p>
-            © {site.foundedYear}–{year} {site.name}. Hak cipta dilindungi.
-          </p>
-          <ul className="flex gap-5">
-            <li><Link href="/faq" className="hover:text-white">Syarat &amp; Ketentuan</Link></li>
-            <li><Link href="/faq" className="hover:text-white">Kebijakan Privasi</Link></li>
-            <li><Link href="/contact" className="hover:text-white">Kontak</Link></li>
-          </ul>
         </div>
       </div>
     </footer>

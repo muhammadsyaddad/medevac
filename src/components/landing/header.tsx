@@ -1,18 +1,51 @@
 "use client";
 
+import { AnimatePresence, MotionConfig, motion, type Variants } from "motion/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
-import { ButtonLink } from "@/components/site/button-link";
 import { ArrowCircle } from "@/components/ui/arrow-circle";
 import { Icon } from "@/components/ui/icons";
 import { Logo } from "@/components/ui/logo";
-import { chatHref, nav, site } from "@/lib/site";
+import { nav, site } from "@/lib/site";
 
 const focusRing =
   "outline-none focus-visible:ring-2 focus-visible:ring-lime focus-visible:ring-offset-2 focus-visible:ring-offset-charcoal";
 
-const iconButton = `grid size-10 place-items-center rounded-box text-white/90 transition-colors hover:text-white ${focusRing}`;
+// Same curve as the menu's open animation, so hover feels part of the same motion.
+const smooth = "duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]";
+
+const iconButton = `grid size-12 place-items-center rounded-box text-white/90 transition-colors hover:text-white ${focusRing}`;
+
+const ease = [0.22, 1, 0.36, 1] as const;
+// Mirror of `ease`, so closing feels like opening played in reverse.
+const easeIn = [0.64, 0, 0.78, 0] as const;
+
+const listVariants: Variants = {
+  hide: { transition: { staggerChildren: 0.06, staggerDirection: -1 } },
+  show: { transition: { staggerChildren: 0.06, delayChildren: 0.12 } },
+};
+
+const itemVariants: Variants = {
+  hide: { opacity: 0, y: 16, transition: { duration: 0.45, ease: easeIn } },
+  show: {
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.45, ease },
+  },
+};
+
+const subListVariants: Variants = {
+  hide: { transition: { staggerChildren: 0.04, staggerDirection: -1 } },
+  show: { transition: { staggerChildren: 0.04, delayChildren: 0.1 } },
+};
+
+const childVariants: Variants = {
+  hide: { opacity: 0, y: 8, transition: { duration: 0.35, ease: easeIn } },
+  show: { opacity: 1, y: 0, transition: { duration: 0.35, ease } },
+};
+
+const iconTransition = { duration: 0.3, ease };
 
 export function Header() {
   const pathname = usePathname();
@@ -59,7 +92,7 @@ export function Header() {
       }}
       className="sticky top-0 z-50 bg-charcoal text-white"
     >
-      <div className="mx-auto grid h-20 max-w-7xl md:h-22 grid-cols-[1fr_auto_1fr] items-center gap-4 px-5 md:px-8">
+      <div className="mx-auto grid h-24 max-w-7xl md:h-28 grid-cols-[1fr_auto_1fr] items-center gap-4 px-5 md:px-8">
         <div className="flex items-center gap-3">
           <button
             ref={menuButtonRef}
@@ -73,10 +106,28 @@ export function Header() {
             <svg
               aria-hidden="true"
               viewBox="0 0 20 20"
-              className="size-6 fill-none stroke-current stroke-[1.6]"
+              className="size-8 fill-none stroke-current stroke-[1.6]"
               strokeLinecap="round"
             >
-              <path d={open ? "M5 5l10 10M15 5L5 15" : "M3 6h14M3 10h10M3 14h14"} />
+              <motion.line
+                initial={false}
+                animate={open ? { x1: 5, y1: 5, x2: 15, y2: 15 } : { x1: 3, y1: 6, x2: 17, y2: 6 }}
+                transition={iconTransition}
+              />
+              <motion.line
+                x1={3}
+                y1={10}
+                x2={13}
+                y2={10}
+                initial={false}
+                animate={{ opacity: open ? 0 : 1 }}
+                transition={iconTransition}
+              />
+              <motion.line
+                initial={false}
+                animate={open ? { x1: 5, y1: 15, x2: 15, y2: 5 } : { x1: 3, y1: 14, x2: 17, y2: 14 }}
+                transition={iconTransition}
+              />
             </svg>
           </button>
         </div>
@@ -92,66 +143,86 @@ export function Header() {
         <div className="flex items-center justify-end gap-3">
           <a
             href={tel}
-            className={`hidden rounded-sm text-xs font-medium whitespace-nowrap text-white/90 hover:text-white sm:block ${focusRing}`}
+            className={`hidden rounded-sm text-sm font-medium whitespace-nowrap md:text-base text-white/90 hover:text-white sm:block ${focusRing}`}
           >
             {site.hotline}
           </a>
           <a href={tel} aria-label={`Telepon hotline ${site.hotline}`} className={`-mr-2 ${iconButton}`}>
-            <Icon name="phone" className="size-5" />
+            <Icon name="phone" className="size-7" />
           </a>
         </div>
       </div>
 
-      <div
-        id={panelId}
-        hidden={!open}
-        className="absolute inset-x-0 top-full max-h-[calc(100dvh-5rem)] overflow-y-auto overscroll-contain border-t border-white/10 bg-charcoal shadow-2xl"
-      >
-        <nav aria-label="Utama" className="mx-auto max-w-7xl px-5 py-8 md:px-8 md:py-12">
-          <ul className="grid gap-x-10 gap-y-6 sm:grid-cols-2 lg:grid-cols-3">
-            {nav.map((item) => (
-              <li key={item.href}>
-                <Link
-                  href={item.href}
-                  aria-current={isCurrent(item.href)}
-                  onClick={() => setOpen(false)}
-                  className={`group flex items-center justify-between gap-4 border-b border-white/15 pb-3 font-display text-2xl font-semibold transition-colors hover:border-lime aria-[current=page]:text-lime ${focusRing}`}
+      <MotionConfig reducedMotion="user">
+        <AnimatePresence>
+          {open ? (
+            <motion.div
+              key="menu"
+              id={panelId}
+              initial={{ opacity: 0, clipPath: "inset(0 0 100% 0)" }}
+              animate={{ opacity: 1, clipPath: "inset(0 0 0% 0)" }}
+              exit={{
+                  opacity: 0,
+                  clipPath: "inset(0 0 100% 0)",
+                  transition: { duration: 0.5, ease: easeIn, delay: 0.25 },
+                }}
+              transition={{ duration: 0.5, ease }}
+              className="absolute inset-x-0 top-full max-h-[calc(100dvh-6rem)] md:max-h-[calc(100dvh-7rem)] overflow-y-auto overscroll-contain border-t border-white/10 bg-charcoal shadow-2xl"
+            >
+              <nav aria-label="Utama" className="mx-auto max-w-7xl px-5 py-8 md:px-8 md:py-12">
+                <motion.ul
+                  variants={listVariants}
+                  initial="hide"
+                  animate="show"
+                  exit="hide"
+                  className="grid gap-x-10 gap-y-6 sm:grid-cols-2 lg:grid-cols-3"
                 >
-                  {item.label}
-                  <ArrowCircle
-                    variant="outline"
-                    className="size-7! text-white/60 transition-colors group-hover:border-lime group-hover:text-lime"
-                  />
-                </Link>
-                {item.children ? (
-                  <ul className="mt-3 space-y-1">
-                    {item.children.map((child) => (
-                      <li key={child.href}>
-                        <Link
-                          href={child.href}
-                          aria-current={isCurrent(child.href)}
-                          onClick={() => setOpen(false)}
-                          className={`inline-block rounded-sm py-1 text-sm text-white/60 transition-colors hover:text-white aria-[current=page]:text-lime ${focusRing}`}
+                  {nav.map((item) => (
+                    <motion.li key={item.href} variants={itemVariants}>
+                      <Link
+                        href={item.href}
+                        aria-current={isCurrent(item.href)}
+                        onClick={() => setOpen(false)}
+                        className={`group relative flex items-center justify-between gap-4 border-b border-white/15 pb-3 font-display text-2xl font-semibold transition-colors ${smooth} hover:text-lime aria-[current=page]:text-lime ${focusRing}`}
+                      >
+                        <span
+                          className={`transition-transform ${smooth} motion-safe:group-hover:translate-x-2 motion-safe:group-focus-visible:translate-x-2`}
                         >
-                          {child.label}
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                ) : null}
-              </li>
-            ))}
-          </ul>
-          <div className="mt-10 flex flex-wrap items-center gap-4 border-t border-white/10 pt-6">
-            <ButtonLink href={chatHref} variant="brand">
-              {site.ctaLabel}
-            </ButtonLink>
-            <p className="text-xs text-white/60">
-              Hotline 24 jam · {site.hotline} · {site.email}
-            </p>
-          </div>
-        </nav>
-      </div>
+                          {item.label}
+                        </span>
+                        <ArrowCircle
+                          variant="outline"
+                          className={`size-7! text-white/60 transition-[translate,rotate,color,background-color,border-color] ${smooth} group-hover:border-lime group-hover:bg-lime group-hover:text-charcoal group-focus-visible:border-lime group-focus-visible:bg-lime group-focus-visible:text-charcoal motion-safe:group-hover:-rotate-45 motion-safe:group-focus-visible:-rotate-45`}
+                        />
+                        <span
+                          aria-hidden="true"
+                          className={`absolute inset-x-0 -bottom-px h-px origin-left scale-x-0 bg-lime transition-transform ${smooth} group-hover:scale-x-100 group-focus-visible:scale-x-100`}
+                        />
+                      </Link>
+                      {item.children ? (
+                        <motion.ul variants={subListVariants} className="mt-3 space-y-1">
+                          {item.children.map((child) => (
+                            <motion.li key={child.href} variants={childVariants}>
+                              <Link
+                                href={child.href}
+                                aria-current={isCurrent(child.href)}
+                                onClick={() => setOpen(false)}
+                                className={`inline-block rounded-sm py-1 text-sm text-white/60 transition-[color,translate] ${smooth} hover:text-white motion-safe:hover:translate-x-1.5 aria-[current=page]:text-lime ${focusRing}`}
+                              >
+                                {child.label}
+                              </Link>
+                            </motion.li>
+                          ))}
+                        </motion.ul>
+                      ) : null}
+                    </motion.li>
+                  ))}
+                </motion.ul>
+              </nav>
+            </motion.div>
+          ) : null}
+        </AnimatePresence>
+      </MotionConfig>
     </header>
   );
 }

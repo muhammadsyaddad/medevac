@@ -30,7 +30,7 @@ export default function FaqPage() {
       <section aria-labelledby="faq-heading" className="py-16 md:py-24">
         <Container>
           <div className="grid gap-12 lg:grid-cols-[1fr_1.5fr] lg:gap-16">
-            <Eyebrow label="Pertanyaan Umum" className="lg:self-start lg:sticky lg:top-28">
+            <Eyebrow label="Pertanyaan Umum" className="lg:self-start lg:sticky lg:top-32">
               <h2
                 id="faq-heading"
                 className="max-w-md text-3xl leading-tight font-bold tracking-tight text-balance text-ink md:text-[2.75rem]"

@@ -1,6 +1,5 @@
 import Image from "next/image";
 import type { ReactNode } from "react";
-import { AmbulanceIllustration } from "@/components/ui/ambulance-illustration";
 import { Container } from "@/components/ui/container";
 import { Swirl } from "@/components/ui/swirl";
 
@@ -13,7 +12,7 @@ type PageHeroProps = {
   image?: string;
   alt?: string;
   position?: string;
-  /** Hero Beranda: tinggi layar, pesawat cutout di bawah, indikator scroll. */
+  /** Hero Beranda: tinggi layar, `image` jadi foto latar penuh. */
   large?: boolean;
   children?: ReactNode;
 };
@@ -33,48 +32,71 @@ export function PageHero({
       <section
         className={`relative isolate overflow-hidden bg-brand text-white ${
           large
-            ? "min-h-[max(38rem,min(calc(100svh-5.5rem),52rem))]"
+            ? "flex min-h-[max(32rem,calc(100svh-6rem))] items-center bg-charcoal md:min-h-[max(36rem,calc(100svh-7rem))]"
             : image
               ? "pb-40 md:pb-56"
               : "pb-16 md:pb-24"
         }`}
       >
-        <Swirl className="-z-10" />
-        <Container className="flex flex-col items-center pt-16 text-center md:pt-24">
+        {large ? (
+          <>
+            <Image
+              src={image ?? "/images/ground-ambulance.jpg"}
+              alt={alt}
+              fill
+              loading="eager"
+              fetchPriority="high"
+              sizes="100vw"
+              className={`-z-20 object-cover ${position}`}
+            />
+            <div className="absolute inset-0 -z-10 bg-gradient-to-b from-black/60 via-black/45 to-black/70" />
+          </>
+        ) : (
+          <Swirl className="-z-10" />
+        )}
+        <Container
+          className={`flex flex-col items-center text-center ${
+            large ? "py-16" : "pt-16 md:pt-24"
+          }`}
+        >
           {kicker ? (
             <p className="mb-4 rounded-box bg-white/10 px-3 py-1 text-xs font-medium tracking-wide text-white/90">
               {kicker}
             </p>
           ) : null}
           <h1
-            className={`max-w-4xl leading-[1.05] font-bold tracking-tight text-balance ${
+            className={`leading-[1.05] font-bold tracking-tight text-balance ${
               large
-                ? "text-[clamp(2.5rem,7vw,5rem)]"
-                : "text-[clamp(2.25rem,5.5vw,4rem)]"
+                ? "max-w-5xl text-[clamp(3rem,8vw,7rem)]"
+                : "max-w-4xl text-[clamp(2.25rem,5.5vw,4rem)]"
             }`}
           >
             {title}
           </h1>
           {subtitle ? (
-            <div className="mt-5 max-w-2xl text-sm leading-relaxed text-balance text-white/85 md:text-base">
+            <div
+              className={`leading-relaxed text-balance text-white/85 ${
+                large
+                  ? "mt-6 max-w-3xl text-base md:text-xl"
+                  : "mt-5 max-w-2xl text-sm md:text-base"
+              }`}
+            >
               {subtitle}
             </div>
           ) : null}
           {children ? (
-            <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+            <div
+              className={`flex flex-wrap items-center justify-center gap-3 ${
+                large ? "mt-10" : "mt-8"
+              }`}
+            >
               {children}
             </div>
           ) : null}
         </Container>
-
-        {large ? (
-          <div className="pointer-events-none absolute inset-x-0 bottom-6 flex justify-center px-4">
-            <AmbulanceIllustration className="ambulance-drive-in h-auto w-[min(92vw,760px)] drop-shadow-[0_30px_30px_rgb(0_0_0/0.25)]" />
-          </div>
-        ) : null}
       </section>
 
-      {image ? (
+      {image && !large ? (
         <Container className="relative z-10 -mt-32 md:-mt-48">
           <div className="relative aspect-[16/7] min-h-56 overflow-hidden rounded-box bg-charcoal shadow-card">
             <Image

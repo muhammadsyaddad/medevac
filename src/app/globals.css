@@ -53,39 +53,3 @@ body {
   background: var(--color-canvas);
   color: var(--color-ink);
 }
-
-/* Ilustrasi ambulans di hero */
-@keyframes ambulance-drive-in {
-  from {
-    transform: translateX(-60vw);
-  }
-  to {
-    transform: translateX(0);
-  }
-}
-@keyframes ambulance-wheel-spin {
-  to {
-    transform: rotate(-360deg);
-  }
-}
-@keyframes ambulance-siren {
-  0%,
-  49% {
-    opacity: 1;
-  }
-  50%,
-  100% {
-    opacity: 0.35;
-  }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .ambulance-drive-in {
-    animation: ambulance-drive-in 1.4s cubic-bezier(0.2, 0.8, 0.2, 1) both;
-  }
-  .ambulance-drive-in .ambulance-wheel {
-    animation: ambulance-wheel-spin 0.5s linear 3;
-  }
-  .ambulance-siren {
-    animation: ambulance-siren 0.8s steps(1) infinite;
-  }
-}
